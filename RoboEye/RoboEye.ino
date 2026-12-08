@@ -10,7 +10,9 @@ Adafruit_SH1106G display(128, 64, &Wire, -1, 500000, 100000);
 WebServer server(80);
 const char *AP_NAME = "testing";
 const char *AP_PASSWORD = "aiman1234";
-const char *faces[] = {"neutral", "happy", "sleepy", "angry", "curious", "love"};
+const char *faces[] = {"neutral", "happy", "sleepy", "angry", "curious", "love", "laughing", "surprised", "wink", "shy", "cool", "sad", "scared", "dizzy", "excited", "offline"};
+#include "face_renderer.h"
+const size_t FACE_COUNT = sizeof(faces) / sizeof(faces[0]);
 int face = 0;
 float speed = 1, phase = 0;
 bool paused = false, photoMode = false, oledReady = false;
@@ -20,33 +22,7 @@ uint8_t photo[1024], incoming[1024];
 size_t received = 0;
 bool uploadValid = false, uploadComplete = false;
 
-void drawEyes(bool blinkNow) {
-  display.clearDisplay();
-  int dx = roundf(sinf(phase * 0.65f) * 10);
-  int dy = roundf(sinf(phase * 0.4f) * 4);
-  for (int i = 0; i < 2; ++i) {
-    int x = 19 + 54 * i + dx;
-    if (blinkNow) { display.fillRoundRect(x, 30 + dy, 36, 3, 1, SH110X_WHITE); continue; }
-    if (face == 1) {
-      display.fillCircle(x + 18, 34 + dy, 17, SH110X_WHITE);
-      display.fillCircle(x + 18, 40 + dy, 14, SH110X_BLACK);
-      display.fillRect(x, 35 + dy, 37, 25, SH110X_BLACK);
-    } else if (face == 5) {
-      display.fillCircle(x + 9, 25 + dy, 9, SH110X_WHITE);
-      display.fillCircle(x + 26, 25 + dy, 9, SH110X_WHITE);
-      display.fillTriangle(x, 27 + dy, x + 35, 27 + dy, x + 18, 49 + dy, SH110X_WHITE);
-    } else {
-      int h = face == 2 ? 9 : (face == 4 && i == 1 ? 25 : 42);
-      int y = (64 - h) / 2 + dy;
-      display.fillRoundRect(x, y, 36, h, min(10, h / 2), SH110X_WHITE);
-      if (face == 3) {
-        if (i == 0) display.fillTriangle(x, y, x + 36, y, x + 36, y + 18, SH110X_BLACK);
-        else display.fillTriangle(x, y, x + 36, y, x, y + 18, SH110X_BLACK);
-      }
-    }
-  }
-  display.display();
-}
+void drawEyes(bool blinkNow) { drawRobotFace(face, phase, blinkNow); }
 
 void state() {
   String json = "{\"face\":\"";
@@ -61,7 +37,7 @@ void control() {
   int newFace = face;
   if (server.hasArg("face")) {
     newFace = -1;
-    for (int i = 0; i < 6; ++i) if (server.arg("face") == faces[i]) newFace = i;
+    for (int i = 0; i < FACE_COUNT; ++i) if (server.arg("face") == faces[i]) newFace = i;
     if (newFace < 0) { server.send(400, "text/plain", "Unknown face"); return; }
   }
   float newSpeed = speed;
@@ -136,3 +112,4 @@ void loop() {
   }
   delay(1);
 }
+
