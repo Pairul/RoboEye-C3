@@ -8,7 +8,7 @@
 
 Adafruit_SH1106G display(128, 64, &Wire, -1, 500000, 100000);
 WebServer server(80);
-const char *AP_NAME = "testing";
+const char *AP_NAME = "Robot Face";
 const char *AP_PASSWORD = "aiman1234";
 const char *faces[] = {"neutral", "happy", "sleepy", "angry", "curious", "love", "laughing", "surprised", "wink", "shy", "cool", "sad", "scared", "dizzy", "excited", "offline"};
 #include "face_renderer.h"

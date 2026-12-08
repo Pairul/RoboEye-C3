@@ -14,24 +14,46 @@ void faceCurve(int cx, int cy, int width, int depth, bool smile) {
 void drawRobotFace(int mood, float motion, bool blinkNow) {
   display.clearDisplay();
   int dx = roundf(sinf(motion * .65f) * 4), dy = roundf(sinf(motion * .4f) * 2);
+  float beat = sinf(motion * 5.0f);
+  // Every animation uses the shared phase, so speed and pause affect all details.
+  switch (mood) {
+    case 1: dy = -roundf(fabsf(beat) * 5); dx = roundf(sinf(motion * 2) * 2); break;
+    case 2: dy = roundf(sinf(motion * 1.3f) * 3); break;
+    case 3: dx = roundf(sinf(motion * 14) * 2); break;
+    case 4: dx = roundf(sinf(motion * 1.8f) * 7); break;
+    case 5: dy = -roundf((beat + 1) * 1.5f); break;
+    case 6: dy = roundf(sinf(motion * 10) * 3); break;
+    case 7: dy = -roundf((sinf(motion * 3) + 1) * 2); break;
+    case 8: dx = roundf(sinf(motion * 2) * 3); break;
+    case 9: dx = roundf(sinf(motion * 1.8f) * 4); dy = 2; break;
+    case 10: dx = roundf(sinf(motion * 2) * 4); break;
+    case 11: dy = roundf(sinf(motion * 1.4f) * 2); break;
+    case 12: dx = roundf(sinf(motion * 20) * 2); break;
+    case 13: dx = roundf(sinf(motion * 3) * 4); dy = roundf(cosf(motion * 3) * 2); break;
+    case 14: dy = -roundf(fabsf(sinf(motion * 7)) * 5); dx = roundf(sinf(motion * 4) * 3); break;
+    case 15: dx = 0; dy = 0; break;
+  }
+  int smileDepth = 6 + roundf((beat + 1) * 1.5f);
+  int openMouth = 9 + roundf((beat + 1) * 3);
   int mouthX = 64 + dx, mouthY = 46 + dy;
   for (int i = 0; i < 2; ++i) {
     int cx = 38 + 52 * i + dx, cy = 24 + dy;
-    if (blinkNow || (mood == 8 && i == 1)) {
+    if (blinkNow || (mood == 8 && i == 1 && fmodf(motion, 2.6f) < .65f)) {
       display.fillRoundRect(cx - 11, cy, 22, 3, 1, SH110X_WHITE);
     } else if (mood == 1 || mood == 6 || mood == 9 || mood == 14) {
-      faceCurve(cx, cy + 2, 23, 9, false);
+      faceCurve(cx, cy + 2, 23, 7 + roundf((beat + 1) * 1.5f), false);
     } else if (mood == 2) {
       display.fillRoundRect(cx - 11, cy, 22, 3, 1, SH110X_WHITE);
     } else if (mood == 5) {
-      display.fillCircle(cx - 5, cy - 3, 6, SH110X_WHITE);
-      display.fillCircle(cx + 5, cy - 3, 6, SH110X_WHITE);
-      display.fillTriangle(cx - 11, cy - 1, cx + 11, cy - 1, cx, cy + 12, SH110X_WHITE);
+      int pulse = roundf((beat + 1) * 1.5f);
+      display.fillCircle(cx - 5, cy - 3, 5 + pulse, SH110X_WHITE);
+      display.fillCircle(cx + 5, cy - 3, 5 + pulse, SH110X_WHITE);
+      display.fillTriangle(cx - 10 - pulse, cy - 1, cx + 10 + pulse, cy - 1, cx, cy + 10 + pulse, SH110X_WHITE);
     } else if (mood == 13) {
       // A small spiral in each eye.
       int px = cx, py = cy;
       for (int j = 1; j <= 50; ++j) {
-        float angle = j * .25f, radius = j * .21f;
+        float angle = j * .25f + motion * 3, radius = j * .21f;
         int x = cx + roundf(cosf(angle) * radius), y = cy + roundf(sinf(angle) * radius);
         display.drawLine(px, py, x, y, SH110X_WHITE); px = x; py = y;
       }
@@ -41,7 +63,7 @@ void drawRobotFace(int mood, float motion, bool blinkNow) {
       display.drawLine(cx - 8, cy - 9, cx + 10, cy + 9, SH110X_WHITE);
       display.drawLine(cx - 8, cy + 9, cx + 10, cy - 9, SH110X_WHITE);
     } else {
-      int h = (mood == 4 && i == 1) ? 14 : (mood == 10 ? 13 : 22);
+      int h = (mood == 4 && i == 1) ? 14 + roundf(beat * 3) : (mood == 10 ? 13 : 22);
       display.fillRoundRect(cx - 11, cy - h / 2, 22, h, 5, SH110X_WHITE);
       if (mood == 7 || mood == 12) display.fillCircle(cx, cy, 4, SH110X_BLACK);
       if (mood == 3) {
@@ -52,11 +74,15 @@ void drawRobotFace(int mood, float motion, bool blinkNow) {
     }
   }
   switch (mood) {
-    case 1: case 5: case 8: case 9: faceCurve(mouthX, mouthY, 30, 8, true); break;
+    case 1: case 5: case 8: case 9: faceCurve(mouthX, mouthY, 30, smileDepth, true); break;
     case 6: case 14:
-      display.fillRoundRect(mouthX - 13, mouthY - 3, 26, 15, 6, SH110X_WHITE);
+      display.fillRoundRect(mouthX - 13, mouthY - 3, 26, openMouth, 4, SH110X_WHITE);
       display.fillRect(mouthX - 10, mouthY - 1, 20, 3, SH110X_BLACK); break;
-    case 7: case 12: display.drawCircle(mouthX, mouthY + 3, 7, SH110X_WHITE); display.drawCircle(mouthX, mouthY + 3, 6, SH110X_WHITE); break;
+    case 7: case 12: {
+      int radius = 5 + roundf((beat + 1) * 1.5f);
+      display.drawCircle(mouthX, mouthY + 3, radius, SH110X_WHITE);
+      display.drawCircle(mouthX, mouthY + 3, radius - 1, SH110X_WHITE); break;
+    }
     case 3: case 11: faceCurve(mouthX, mouthY + 7, 25, 6, false); break;
     case 4: display.drawLine(mouthX - 9, mouthY + 4, mouthX + 10, mouthY, SH110X_WHITE); break;
     case 13:
@@ -84,12 +110,13 @@ void drawRobotFace(int mood, float motion, bool blinkNow) {
     faceCurve(mouthX, mouthY, 26, 6, true);
   }
   if (mood == 14) {
-    int x = 14, y = 10;
+    int x = 14, y = 10 + roundf(beat * 2);
     display.drawLine(x - 4, y, x + 4, y, SH110X_WHITE); display.drawLine(x, y - 4, x, y + 4, SH110X_WHITE);
     display.drawLine(110, 40, 118, 40, SH110X_WHITE); display.drawLine(114, 36, 114, 44, SH110X_WHITE);
   }
   if (mood == 2) {
-    display.setTextSize(1); display.setTextColor(SH110X_WHITE); display.setCursor(110, 7); display.print('Z');
+    int drift = (int)(motion * 4) % 8;
+    display.setTextSize(1); display.setTextColor(SH110X_WHITE); display.setCursor(107 + drift, 12 - drift); display.print('Z');
   }
   display.display();
 }
