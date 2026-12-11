@@ -1,0 +1,24 @@
+#pragma once
+#include <stdint.h>
+
+// Active-high PIR input. Time comparisons remain valid across millis() rollover.
+class PIRReaction {
+ public:
+  void begin(uint32_t now) { boot = edgeAt = now; }
+  void tick(uint32_t now, bool high, bool enabled, bool suppressed) {
+    if (high != raw) { raw = high; edgeAt = now; }
+    if (!ready && now - boot >= 60000) ready = true;
+    if (active && now - reactionAt >= 6000) active = false;
+    if (!ready || !enabled || suppressed) { active = false; return; }
+    // Complete the current animation, then repeat immediately while HIGH.
+    // No cooldown and no LOW re-arming; retain 80ms filtering for brief glitches.
+    if (!active && raw && now - edgeAt >= 80) {
+      reactionAt = now; active = true;
+    }
+  }
+  int mood(uint32_t now) const { return !active ? -1 : (now - reactionAt < 1500 ? 7 : 1); }
+  uint32_t warmupSeconds(uint32_t now) const { return ready ? 0 : (now - boot >= 60000 ? 0 : (60000 - (now - boot) + 999) / 1000); }
+  bool ready = false, raw = false, active = false;
+ private:
+  uint32_t boot = 0, edgeAt = 0, reactionAt = 0;
+};

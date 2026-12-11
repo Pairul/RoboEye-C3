@@ -11,7 +11,7 @@ void faceCurve(int cx, int cy, int width, int depth, bool smile) {
   }
 }
 
-void drawRobotFace(int mood, float motion, bool blinkNow) {
+void drawRobotFace(int mood, float motion, bool blinkNow, bool present = true) {
   display.clearDisplay();
   int dx = roundf(sinf(motion * .65f) * 4), dy = roundf(sinf(motion * .4f) * 2);
   float beat = sinf(motion * 5.0f);
@@ -117,6 +117,28 @@ void drawRobotFace(int mood, float motion, bool blinkNow) {
   if (mood == 2) {
     int drift = (int)(motion * 4) % 8;
     display.setTextSize(1); display.setTextColor(SH110X_WHITE); display.setCursor(107 + drift, 12 - drift); display.print('Z');
+  }
+  if (present) display.display();
+}
+
+void drawMotionGreeting(int mood, float motion) {
+  drawRobotFace(mood, motion, false, false);
+  // A rising exclamation, orbiting sparkles, and a small waving hand.
+  if (mood == 7) {
+    int y = 9 - roundf(fabsf(sinf(motion * 5)) * 4);
+    display.fillRoundRect(62, y, 3, 7, 1, SH110X_WHITE);
+    display.fillCircle(63, y + 10, 1, SH110X_WHITE);
+  } else if (mood == 14) {
+    int x = 64 + roundf(sinf(motion * 4) * 12);
+    int y = 7 + roundf(cosf(motion * 4) * 3);
+    display.drawLine(x - 3, y, x + 3, y, SH110X_WHITE);
+    display.drawLine(x, y - 3, x, y + 3, SH110X_WHITE);
+  } else {
+    int x = 115 + roundf(sinf(motion * 10) * 3);
+    display.drawLine(111, 51, x, 41, SH110X_WHITE);
+    display.drawLine(x, 41, x - 3, 36, SH110X_WHITE);
+    display.drawLine(x, 41, x + 1, 35, SH110X_WHITE);
+    display.drawLine(x, 41, x + 4, 37, SH110X_WHITE);
   }
   display.display();
 }
